@@ -10,6 +10,7 @@ import { getPageMeta, buildMetadata } from "@/lib/getPageMeta";
 import { getPageBanner } from "@/lib/getPageBanner";
 import { CONTACT_QUERY_KEY } from "@/customHooks/useContact";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
+import { getPublishedServiceBySlug, getPublishedServiceTitles } from "@/lib/serviceRepository";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
@@ -18,11 +19,31 @@ export async function generateMetadata(): Promise<Metadata> {
   return buildMetadata(await getPageMeta("contact"));
 }
 
-export default async function ContactPage() {
-  const [contact, banner] = await Promise.all([
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ service?: string; topic?: string }>;
+}) {
+  const [contact, banner, resolvedSearchParams, serviceOptions] = await Promise.all([
     getContactSection(),
     getPageBanner("contact"),
+    searchParams,
+    getPublishedServiceTitles().catch((error) => {
+      console.error("Failed to load service options for contact form:", error);
+      return [] as string[];
+    }),
   ]);
+
+  const matchedService =
+    typeof resolvedSearchParams.service === "string"
+      ? await getPublishedServiceBySlug(resolvedSearchParams.service).catch(() => null)
+      : undefined;
+
+  const initialTopic =
+    matchedService?.title ||
+    (typeof resolvedSearchParams.topic === "string"
+      ? resolvedSearchParams.topic.trim()
+      : "");
 
   const queryClient = new QueryClient();
   queryClient.setQueryData(CONTACT_QUERY_KEY, contact);
@@ -43,7 +64,13 @@ export default async function ContactPage() {
         />
 
         <ContactHelpCategories topics={contact.topics} />
-        <ContactFormPanel contact={contact} />
+        <ContactFormPanel
+          key={initialTopic || "default"}
+          contact={contact}
+          initialTopic={initialTopic}
+          preselectedService={matchedService?.title}
+          serviceOptions={serviceOptions}
+        />
         <ConnectChannels socials={contact.socials} />
         <ContactCTA
           title={contact.cta?.title}

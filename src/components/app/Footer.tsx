@@ -14,6 +14,7 @@ import type { ContactSection } from "@/schemas/contact.schema";
 const QUICK_LINKS = [
   { label: "Home", href: "/" },
   { label: "Portfolio", href: "/portfolio" },
+  { label: "Services", href: "/services" },
   { label: "About Us", href: "/about-us" },
   { label: "Contact Us", href: "/contact-us" },
   { label: "Privacy Policy", href: "/privacy-policy" },

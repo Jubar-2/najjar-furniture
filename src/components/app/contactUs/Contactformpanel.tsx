@@ -2,17 +2,29 @@
 
 import { useEffect, useState } from "react";
 import axios from "axios";
-import { Mail, Phone, MapPin, Clock, Send, Loader2, Check } from "lucide-react";
+import { Mail, Phone, MapPin, Clock, Send, Loader2, Check, Sparkles } from "lucide-react";
 import Container from "@/components/utils/Container";
 import { waLink } from "@/lib/contact";
 import type { ContactSection } from "@/schemas/contact.schema";
 import { Field } from "./Field";
 import { InfoRow } from "./InfoRow";
 
-export default function ContactFormPanel({ contact }: { contact: ContactSection }) {
+interface ContactFormPanelProps {
+  contact: ContactSection;
+  initialTopic?: string;
+  preselectedService?: string;
+  serviceOptions: string[];
+}
+
+export default function ContactFormPanel({
+  contact,
+  initialTopic = "",
+  preselectedService,
+  serviceOptions: availableServices,
+}: ContactFormPanelProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [topic, setTopic] = useState("");
+  const [topic, setTopic] = useState(initialTopic);
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -26,6 +38,21 @@ export default function ContactFormPanel({ contact }: { contact: ContactSection 
     window.addEventListener("contact-select-topic", handleTopicSelect);
     return () => window.removeEventListener("contact-select-topic", handleTopicSelect);
   }, []);
+
+  const configuredTopics =
+    contact.topics && contact.topics.length > 0
+      ? contact.topics.map((t) => t.label)
+      : ["General Inquiry"];
+
+  const configuredTopicSet = new Set(configuredTopics.map((t) => t.toLowerCase()));
+  const serviceOptions = availableServices.filter(
+    (title) => !configuredTopicSet.has(title.toLowerCase()),
+  );
+
+  const isCustomInitialTopic =
+    Boolean(topic) &&
+    !configuredTopicSet.has(topic.toLowerCase()) &&
+    !serviceOptions.some((s) => s.toLowerCase() === topic.toLowerCase());
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -66,10 +93,22 @@ export default function ContactFormPanel({ contact }: { contact: ContactSection 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.3fr_1fr]">
           {/* Form */}
           <div className="rounded-2xl bg-white p-5 sm:p-6 md:p-8 shadow-[0_4px_20px_rgba(0,0,0,0.05)]">
-            <h3 className="text-base sm:text-lg font-bold text-[#2b1810]">Send a Message</h3>
-            <p className="mt-1 text-xs sm:text-[12.5px] text-[#3a2c22]/75">
-              Fill out the form and our team will get back to you shortly.
-            </p>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 className="text-base sm:text-lg font-bold text-[#2b1810]">
+                  {preselectedService ? `Request a Quote — ${preselectedService}` : "Send a Message"}
+                </h3>
+                <p className="mt-1 text-xs sm:text-[12.5px] text-[#3a2c22]/75">
+                  Fill out the form and our team will get back to you shortly.
+                </p>
+              </div>
+              {preselectedService && topic === preselectedService && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f2ead9] px-3 py-1 text-[11px] font-semibold text-[#602100]">
+                  <Sparkles className="size-3 text-[#c9a06a]" aria-hidden="true" />
+                  Service preselected
+                </span>
+              )}
+            </div>
 
             <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -93,21 +132,31 @@ export default function ContactFormPanel({ contact }: { contact: ContactSection 
                 </Field>
               </div>
 
-              <Field label="Topic">
+              <Field label="Topic / Service">
                 <select
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
                   className="w-full rounded-lg border border-[#e5ded3] px-3.5 py-2.5 sm:py-2 text-base sm:text-sm text-[#2b1810] outline-none focus:border-[#c9a06a]"
                 >
                   <option value="">Select a topic</option>
-                  {contact.topics && contact.topics.length > 0 ? (
-                    contact.topics.map((t) => (
-                      <option key={t.label} value={t.label}>
-                        {t.label}
+                  <optgroup label="General Topics">
+                    {configuredTopics.map((label) => (
+                      <option key={label} value={label}>
+                        {label}
                       </option>
-                    ))
-                  ) : (
-                    <option value="General Inquiry">General Inquiry</option>
+                    ))}
+                  </optgroup>
+                  {serviceOptions.length > 0 && (
+                    <optgroup label="Furniture Services">
+                      {serviceOptions.map((serviceTitle) => (
+                        <option key={serviceTitle} value={serviceTitle}>
+                          {serviceTitle}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                  {isCustomInitialTopic && (
+                    <option value={topic}>{topic}</option>
                   )}
                 </select>
               </Field>
@@ -117,7 +166,11 @@ export default function ContactFormPanel({ contact }: { contact: ContactSection 
                   rows={5}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Describe your question or issue in detail..."
+                  placeholder={
+                    preselectedService
+                      ? `Share approximate dimensions, preferred wood or materials, and timeline for ${preselectedService}...`
+                      : "Describe your question or issue in detail..."
+                  }
                   className="w-full resize-none rounded-lg border border-[#e5ded3] px-3.5 py-2.5 text-base sm:text-sm text-[#2b1810] outline-none placeholder:text-[#3a2c22]/40 focus:border-[#c9a06a]"
                 />
               </Field>
@@ -138,10 +191,10 @@ export default function ContactFormPanel({ contact }: { contact: ContactSection 
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#6b3f22] py-3 text-sm font-semibold text-white transition-colors hover:bg-[#5a341c] disabled:cursor-not-allowed disabled:opacity-60 shadow-sm"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#6b3f22] py-3 text-sm font-semibold text-white transition-colors hover:bg-[#5a341c] disabled:cursor-not-allowed disabled:opacity-60 shadow-sm cursor-pointer"
               >
                 {submitting ? <Loader2 className="size-3.5 animate-spin" /> : <Send className="size-3.5" />}
-                Send Message
+                {preselectedService ? "Request Quote" : "Send Message"}
               </button>
             </form>
           </div>

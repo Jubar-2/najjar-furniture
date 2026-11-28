@@ -185,3 +185,84 @@ export function PortfolioItemListJsonLd({
   );
 }
 
+export interface ServiceJsonLdProps {
+  title: string;
+  description: string;
+  slug: string;
+  imageUrl?: string;
+}
+
+/**
+ * Service schema for individual Najjar Furniture service detail pages.
+ */
+export function ServiceJsonLd({
+  title,
+  description,
+  slug,
+  imageUrl,
+}: ServiceJsonLdProps) {
+  const baseUrl = getBaseUrl();
+  const serviceUrl = getCanonicalUrl(`/services/${slug}`);
+
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "@id": `${serviceUrl}#service`,
+    name: title,
+    description,
+    url: serviceUrl,
+    ...(imageUrl
+      ? {
+          image: imageUrl.startsWith("http")
+            ? imageUrl
+            : `${baseUrl}${imageUrl.startsWith("/") ? "" : "/"}${imageUrl}`,
+        }
+      : {}),
+    provider: {
+      "@id": `${baseUrl}/#organization`,
+    },
+    areaServed: {
+      "@type": "City",
+      name: "Riyadh",
+    },
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+    />
+  );
+}
+
+export interface FaqSchemaItem {
+  question: string;
+  answer: string;
+}
+
+/**
+ * FAQPage schema for service-specific FAQs.
+ */
+export function FaqJsonLd({ faqs }: { faqs: FaqSchemaItem[] }) {
+  if (!faqs || faqs.length === 0) return null;
+
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+      text: stripHtml(faq.answer),
+      },
+    })),
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+    />
+  );
+}

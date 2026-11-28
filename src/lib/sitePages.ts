@@ -41,6 +41,16 @@ export const SITE_PAGES: SitePageMeta[] = [
     defaultKeywords: "furniture portfolio, custom furniture, furniture projects, sofas, dining tables",
   },
   {
+    pageName: "services",
+    route: "/services",
+    label: "Services",
+    defaultTitle: "Our Services – Najjar Furniture",
+    defaultDescription:
+      "Explore Najjar Furniture services, from custom furniture design and made-to-measure pieces to upholstery, repair, delivery, and installation.",
+    defaultKeywords:
+      "furniture services, custom furniture, made-to-measure furniture, upholstery, furniture repair, furniture delivery",
+  },
+  {
     pageName: "contact",
     route: "/contact-us",
     label: "Contact Us",

@@ -1,6 +1,6 @@
 import { dehydrate, HydrationBoundary, QueryClient } from "@tanstack/react-query";
 
-import HomeHeroClint from "@/components/clint-components/home/HomeHeroClint";
+import Hero from "@/components/app/home/Hero";
 import HomeLayersClient from "@/components/clint-components/home/HomeLayersClient";
 import HomeGalleryClient from "@/components/clint-components/home/HomeGalleryClient";
 import HomePortfolioClient from "@/components/clint-components/home/HomePortfolioClient";
@@ -9,7 +9,6 @@ import HomeLayer3Client from "@/components/clint-components/home/HomeLayer3Clien
 import HomeAboutClient from "@/components/clint-components/home/HomeAboutClient";
 import Footer from "@/components/app/Footer";
 
-import { HOME_HERO_QUERY_KEY } from "@/customHooks/getBanner";
 import { HOME_LAYER1_QUERY_KEY } from "@/customHooks/useHomeLayer1";
 import { HOME_LAYER2_QUERY_KEY } from "@/customHooks/useHomeLayer2";
 import { HOME_LAYER3_QUERY_KEY } from "@/customHooks/useHomeLayer3";
@@ -33,7 +32,6 @@ export default async function Home() {
     const queryClient = new QueryClient();
 
     if (homeData) {
-        queryClient.setQueryData(HOME_HERO_QUERY_KEY, homeData.hero);
         queryClient.setQueryData(HOME_LAYER1_QUERY_KEY, homeData.layer1);
         queryClient.setQueryData(HOME_LAYER2_QUERY_KEY, homeData.layer2);
         queryClient.setQueryData(HOME_LAYER3_QUERY_KEY, homeData.layer3);
@@ -49,7 +47,15 @@ export default async function Home() {
             <WebSiteJsonLd />
             <main>
                 {/* Hero — dynamic from DB */}
-                <HomeHeroClint />
+                <Hero
+                    imageSrc={homeData?.hero?.banner}
+                    headline={homeData?.hero?.heading ? [homeData.hero.heading] : undefined}
+                    description={homeData?.hero?.paragraph}
+                    whatsAppNumber={homeData?.hero?.whatsAppNumber || undefined}
+                    ctaLabel={homeData?.hero?.ctaLabel || "Chat on WhatsApp"}
+                    showWhatsApp={homeData?.hero?.showWhatsApp !== false}
+                    showSocials={homeData?.hero?.showSocials !== false}
+                />
 
                 {/* Layer 1 & 2 banners — dynamic from DB */}
                 <HomeLayersClient />

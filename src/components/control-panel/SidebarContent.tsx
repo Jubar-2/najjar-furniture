@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   PanelsTopLeft,
   Armchair,
+  Layers3,
   MessageSquareQuote,
   SearchCheck,
   Inbox,
@@ -116,6 +117,13 @@ export const SidebarContent = ({
           icon={<Armchair size={20} />}
           label="Portfolio"
           href="/control-panel/portfolio"
+        />
+
+        <NavItem
+          isCollapsed={isCollapsed}
+          icon={<Layers3 size={20} />}
+          label="Services"
+          href="/control-panel/services"
         />
 
         {/* Testimonials */}

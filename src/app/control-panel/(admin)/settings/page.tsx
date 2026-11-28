@@ -31,6 +31,7 @@ import {
     getErrorMessage,
 } from "@/customHooks/useAdminAccount";
 import GoogleVerificationCard from "@/components/control-panel/meta/GoogleVerificationCard";
+import AnnouncementSettingsCard from "@/components/control-panel/settings/AnnouncementSettingsCard";
 
 export default function AccountSettingsPage() {
     const { data: session, update: updateSession } = useSession();
@@ -504,6 +505,19 @@ export default function AccountSettingsPage() {
                         </CardContent>
                     </Card>
 
+                </div>
+
+                {/* --- SEO Settings Section --- */}
+                <div className="space-y-3 pt-2">
+                    <div className="border-b border-slate-200/80 pb-2">
+                        <h2 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                            Website Announcements
+                        </h2>
+                        <p className="text-xs text-slate-500">
+                            Publish and order the messages shown above the website navigation.
+                        </p>
+                    </div>
+                    <AnnouncementSettingsCard />
                 </div>
 
                 {/* --- SEO Settings Section --- */}

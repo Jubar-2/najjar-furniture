@@ -7,10 +7,12 @@ import { Menu, X } from "lucide-react";
 import Container from "../utils/Container";
 import Image from "next/image";
 import Logo from "@/assets/image/logo/brand-logo.png";
+import AnnouncementMarquee from "@/components/app/AnnouncementMarquee";
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
   { label: "Portfolio", href: "/portfolio" },
+  { label: "Services", href: "/services" },
   { label: "About Us", href: "/about-us" },
   { label: "Contact Us", href: "/contact-us" },
   { label: "Privacy Policy", href: "/privacy-policy" },
@@ -33,10 +35,11 @@ export default function Header({ className = "" }: HeaderProps) {
 
   return (
     <header
-      className={`absolute top-0 left-0 w-full z-40 py-3 sm:py-4 md:py-5 ${className}`}
+      className={`absolute top-0 left-0 w-full z-40 pb-3 sm:pb-4 md:pb-5 ${className}`}
     >
+      <AnnouncementMarquee />
       <Container>
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between pt-2.5">
           {/* Logo */}
           <div>
             <Link href="/" className="flex items-center gap-2 text-[#f2ead9]">
