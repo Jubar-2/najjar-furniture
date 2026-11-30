@@ -82,7 +82,7 @@ export const DEFAULT_CONTACT: ContactSection = {
   ],
   socials: [],
   topics: [],
-  address: "6231 Ibrahim Al Jayli, Al Sina'iyah, RENB3410, 3410, Riyadh 12844",
+  address: "Abi Ibn Kaab, Al Sina'iyah, Riyadh 12844",
   showroomHours: "Sat–Thu, 10am–8pm",
   responseTimes: [],
   cta: {

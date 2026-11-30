@@ -34,21 +34,35 @@ export async function PATCH(req: NextRequest) {
       page = await PageModel.create({ pageName: PAGE_NAME, title: "Contact Us" });
     }
 
-    let section = await PageSection.findOne({ pageId: page._id, type: SECTION_TYPE });
+    const sections = await PageSection.find({ pageId: page._id, type: SECTION_TYPE })
+      .sort({ updatedAt: -1, createdAt: -1 });
+    let section = sections.find((candidate) => candidate.isActive) ?? sections[0];
     if (!section) {
       section = await PageSection.create({
         pageId: page._id,
         type: SECTION_TYPE,
+        isActive: true,
         content: parsed.data,
       });
     } else {
       section.content = parsed.data;
+      section.isActive = true;
       section.markModified("content");
       await section.save();
     }
 
     try {
-      revalidateTag("contact-section", "max");
+      await PageSection.updateMany(
+        { pageId: page._id, type: SECTION_TYPE, isActive: true, _id: { $ne: section._id } },
+        { $set: { isActive: false } },
+      );
+    } catch (duplicateCleanupError) {
+      console.error("Failed to deactivate duplicate contact sections:", duplicateCleanupError);
+    }
+
+    try {
+      revalidateTag("contact-section", { expire: 0 });
+      revalidatePath("/", "layout");
       revalidatePath("/contact-us");
     } catch (revalErr) {
       console.error("Failed to revalidate /contact-us:", revalErr);

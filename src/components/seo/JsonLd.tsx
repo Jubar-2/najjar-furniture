@@ -1,6 +1,7 @@
 import React from "react";
 import { getBaseUrl, getCanonicalUrl } from "@/lib/siteUrl";
 import { SITE_NAME } from "@/lib/sitePages";
+import { getContactSection } from "@/lib/contactSettings.server";
 
 /**
  * Strips HTML tags for clean schema descriptions.
@@ -13,8 +14,9 @@ function stripHtml(input?: string): string {
 /**
  * Organization and LocalBusiness schema for Najjar Furniture.
  */
-export function OrganizationJsonLd() {
+export async function OrganizationJsonLd() {
   const baseUrl = getBaseUrl();
+  const contact = await getContactSection();
 
   const schema = {
     "@context": "https://schema.org",
@@ -27,22 +29,18 @@ export function OrganizationJsonLd() {
     image: `${baseUrl}/images/about-banner.jpg`,
     description:
       "Najjar Furniture offers handcrafted, timeless furniture for every room. Thoughtfully designed and precision-crafted in Riyadh, Saudi Arabia.",
-    telephone: "+966573250180",
-    email: "support.najjar.riyad.furniture@gmail.com",
+    ...(contact.phones?.[0]?.value ? { telephone: contact.phones[0].value } : {}),
+    ...(contact.emails?.[0]?.value ? { email: contact.emails[0].value } : {}),
     priceRange: "$$",
-    address: {
-      "@type": "PostalAddress",
-      streetAddress:
-        "6231 Ibrahim Al Jayli, Al Sina'iyah, RENB3410, 3410",
-      addressLocality: "Riyadh",
-      postalCode: "12844",
-      addressCountry: "SA",
-    },
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: 24.6467,
-      longitude: 46.7412,
-    },
+    ...(contact.address
+      ? {
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: contact.address,
+            addressCountry: "SA",
+          },
+        }
+      : {}),
     openingHoursSpecification: [
       {
         "@type": "OpeningHoursSpecification",

@@ -56,7 +56,7 @@ export default function WhatsAppButton({
         return (
             <aside
                 aria-label="WhatsApp customer support"
-                className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 pointer-events-auto"
+                className="fixed right-[calc(env(safe-area-inset-right,0px)+1rem)] bottom-[calc(env(safe-area-inset-bottom,0px)+1rem)] z-40 pointer-events-auto sm:right-[calc(env(safe-area-inset-right,0px)+1.5rem)] sm:bottom-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]"
             >
                 <Link
                     href={href}

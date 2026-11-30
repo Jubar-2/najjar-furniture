@@ -41,8 +41,13 @@ export const useSaveContact = () => {
             const { data } = await axios.patch("/api/control-panel/contact", content);
             return data;
         },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: CONTACT_QUERY_KEY });
+        onSuccess: (response) => {
+            const savedContact = response?.data?.content;
+            if (savedContact) {
+                queryClient.setQueryData(CONTACT_QUERY_KEY, savedContact);
+            } else {
+                queryClient.invalidateQueries({ queryKey: CONTACT_QUERY_KEY });
+            }
         },
     });
 };

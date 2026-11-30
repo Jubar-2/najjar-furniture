@@ -1,14 +1,12 @@
-import { dehydrate, HydrationBoundary, QueryClient } from "@tanstack/react-query";
 import PageBanner from "@/components/app/PageBanner";
 import ContactHelpCategories from "@/components/app/contactUs/ContactHelpCategories";
 import ContactFormPanel from "@/components/app/contactUs/Contactformpanel";
 import ConnectChannels from "@/components/app/contactUs/Connectchannels";
 import ContactCTA from "@/components/app/contactUs/Contactcta";
 import Footer from "@/components/app/Footer";
-import { getContactSection } from "./contact.server";
+import { getContactSection } from "@/lib/contactSettings.server";
 import { getPageMeta, buildMetadata } from "@/lib/getPageMeta";
 import { getPageBanner } from "@/lib/getPageBanner";
-import { CONTACT_QUERY_KEY } from "@/customHooks/useContact";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import { getPublishedServiceBySlug, getPublishedServiceTitles } from "@/lib/serviceRepository";
 import type { Metadata } from "next";
@@ -45,11 +43,8 @@ export default async function ContactPage({
       ? resolvedSearchParams.topic.trim()
       : "");
 
-  const queryClient = new QueryClient();
-  queryClient.setQueryData(CONTACT_QUERY_KEY, contact);
-
   return (
-    <HydrationBoundary state={dehydrate(queryClient)}>
+    <>
       <BreadcrumbJsonLd
         items={[
           { name: "Home", item: "/" },
@@ -80,8 +75,8 @@ export default async function ContactPage({
           ctaHref={contact.cta?.ctaHref}
         />
 
-        <Footer initialContact={contact} />
+        <Footer />
       </main>
-    </HydrationBoundary>
+    </>
   );
 }

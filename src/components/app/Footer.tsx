@@ -9,7 +9,6 @@ import { DEFAULT_CONTACT, waLink } from "@/lib/contact";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
 import { useGetContact } from "@/customHooks/useContact";
 import { SocialIcon } from "@/components/ui/SocialIcons";
-import type { ContactSection } from "@/schemas/contact.schema";
 
 const QUICK_LINKS = [
   { label: "Home", href: "/" },
@@ -24,16 +23,14 @@ const QUICK_LINKS = [
 interface FooterProps {
   brandName?: string;
   tagline?: string[];
-  initialContact?: ContactSection;
 }
 
 export default function Footer({
   brandName = "Najjar Furniture",
   tagline = ["Timeless Furniture,", "Thoughtfully Crafted."],
-  initialContact,
 }: FooterProps) {
   const { data: remoteContact } = useGetContact();
-  const contact = remoteContact || initialContact || DEFAULT_CONTACT;
+  const contact = remoteContact || DEFAULT_CONTACT;
 
   const socials = contact.socials && contact.socials.length > 0
     ? contact.socials

@@ -4,6 +4,7 @@ import QueryClientProvider from "@/providers/QueryClientProvider";
 import { SITE_NAME } from "@/lib/sitePages";
 import { getBaseUrl } from "@/lib/siteUrl";
 import { FloatingWhatsAppButton } from "@/components/app/WhatsAppButton";
+import { FloatingPhoneButton } from "@/components/app/FloatingPhoneButton";
 import "./globals.css";
 
 const notoSansArabic = Noto_Sans_Arabic({
@@ -52,6 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col max-w-[2560px] mx-auto" suppressHydrationWarning>
         <QueryClientProvider>
           {children}
+          <FloatingPhoneButton />
           <FloatingWhatsAppButton />
         </QueryClientProvider>
       </body>

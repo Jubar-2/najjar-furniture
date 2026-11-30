@@ -74,6 +74,7 @@ import type { ContactMessageStatus } from "@/schemas/contact.schema";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSession, signOut } from "next-auth/react";
 import { cn } from "@/lib/utils";
+import { DEFAULT_CONTACT } from "@/lib/contact";
 
 const STATUS_CONFIG: Record<
   ContactMessageStatus,
@@ -834,7 +835,7 @@ export default function OverviewPage() {
                     Showroom & Atelier
                   </span>
                   <p className="text-xs font-semibold text-slate-800 truncate">
-                    {contactInfo?.address || "Dhaka, Bangladesh"}
+                    {contactInfo?.address || DEFAULT_CONTACT.address}
                   </p>
                 </div>
               </div>
