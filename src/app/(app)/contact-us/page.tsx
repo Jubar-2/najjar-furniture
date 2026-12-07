@@ -75,7 +75,7 @@ export default async function ContactPage({
           ctaHref={contact.cta?.ctaHref}
         />
 
-        <Footer />
+        <Footer contact={contact} />
       </main>
     </>
   );

@@ -1,14 +1,13 @@
-"use client";
-
 import Link from "next/link";
 import { MapPin, Phone, Mail, Clock } from "lucide-react";
 import Container from "@/components/utils/Container";
 import logo from "@/assets/image/logo/brand-logo.png";
 import Image from "next/image";
-import { DEFAULT_CONTACT, waLink } from "@/lib/contact";
+import { waLink } from "@/lib/contact";
+import { getContactSection } from "@/lib/contactSettings.server";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
-import { useGetContact } from "@/customHooks/useContact";
 import { SocialIcon } from "@/components/ui/SocialIcons";
+import type { ContactSection } from "@/schemas/contact.schema";
 
 const QUICK_LINKS = [
   { label: "Home", href: "/" },
@@ -23,29 +22,37 @@ const QUICK_LINKS = [
 interface FooterProps {
   brandName?: string;
   tagline?: string[];
+  contact?: ContactSection;
 }
 
-export default function Footer({
+export default async function Footer({
   brandName = "Najjar Furniture",
   tagline = ["Timeless Furniture,", "Thoughtfully Crafted."],
+  contact: initialContact,
 }: FooterProps) {
-  const { data: remoteContact } = useGetContact();
-  const contact = remoteContact || DEFAULT_CONTACT;
+  const contact = initialContact ?? (await getContactSection());
 
-  const socials = contact.socials && contact.socials.length > 0
-    ? contact.socials
-    : [];
+  const socials =
+    contact.socials?.filter((s) => s.name?.trim() && s.url?.trim()) ?? [];
 
-  const primaryEmail = contact.emails?.[0]?.value || "";
-  const primaryPhone = contact.phones?.[0]?.value || "";
-  const primaryWhatsapp = contact.whatsapps?.[0]?.value || "";
-  const address = contact.address || "";
-  const showroomHours = contact.showroomHours || "";
+  const primaryEmail =
+    contact.emails?.find((e) => e.value?.trim())?.value?.trim() || "";
+  const primaryPhone =
+    contact.phones?.find((p) => p.value?.trim())?.value?.trim() || "";
+  const primaryWhatsapp =
+    contact.whatsapps?.find((w) => w.value?.trim())?.value?.trim() || "";
+  const address = contact.address?.trim() || "";
+  const showroomHours = contact.showroomHours?.trim() || "";
 
   const phoneDigits = primaryPhone.replace(/\D/g, "");
 
   const contactItems = [
-    { Icon: MapPin, label: "Address", value: address, href: undefined as string | undefined },
+    {
+      Icon: MapPin,
+      label: "Address",
+      value: address,
+      href: undefined as string | undefined,
+    },
     {
       Icon: Phone,
       label: "Phone",
@@ -64,7 +71,7 @@ export default function Footer({
       value: showroomHours,
       href: primaryWhatsapp ? waLink(primaryWhatsapp) : undefined,
     },
-  ];
+  ].filter((item) => item.value.length > 0);
 
   return (
     <footer className="bg-[#2c160d] text-[#f2ead9]">
@@ -95,31 +102,29 @@ export default function Footer({
 
             {/* Dynamic Social Media Channels */}
             <div className="mt-6 flex flex-wrap items-center gap-2.5">
-              {socials
-                .filter((s) => s.name && s.url)
-                .map((social) => {
-                  const href =
-                    social.name?.toLowerCase() === "whatsapp"
-                      ? getWhatsAppUrl(social.url)
-                      : social.url;
-                  return (
-                    <Link
-                      key={social.name + social.url}
-                      href={href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={social.name}
-                      title={social.name}
-                      className="group flex size-8 items-center justify-center rounded-full bg-[#f2ead9] text-[#2c160d] transition-all hover:bg-[#c9a06a] hover:scale-110 shadow-2xs"
-                    >
-                      <SocialIcon
-                        platform={social.name}
-                        size={15}
-                        className="transition-transform group-hover:scale-105"
-                      />
-                    </Link>
-                  );
-                })}
+              {socials.map((social) => {
+                const href =
+                  social.name.toLowerCase() === "whatsapp"
+                    ? getWhatsAppUrl(social.url)
+                    : social.url;
+                return (
+                  <Link
+                    key={social.name + social.url}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={social.name}
+                    title={social.name}
+                    className="group flex size-8 items-center justify-center rounded-full bg-[#f2ead9] text-[#2c160d] transition-all hover:bg-[#c9a06a] hover:scale-110 shadow-2xs"
+                  >
+                    <SocialIcon
+                      platform={social.name}
+                      size={15}
+                      className="transition-transform group-hover:scale-105"
+                    />
+                  </Link>
+                );
+              })}
             </div>
           </div>
 
@@ -143,29 +148,35 @@ export default function Footer({
           {/* Contact Us */}
           <div>
             <h3 className="text-sm font-semibold text-[#f2ead9]">Contact Us</h3>
-            <ul className="mt-3.5 space-y-3">
-              {contactItems.map(({ Icon, label, value, href }) => (
-                <li key={label} className="flex items-start gap-2.5">
-                  <Icon className="mt-0.5 size-4 shrink-0 text-[#c9a06a]" />
-                  <div className="text-xs sm:text-[12.5px] leading-snug text-[#f2ead9]/70 min-w-0 flex-1 wrap-break-word">
-                    <span className="block text-[10px] uppercase tracking-wide text-[#f2ead9]/80">
-                      {label}
-                    </span>
-                    {href ? (
-                      <Link
-                        href={href}
-                        {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                        className="transition-colors hover:text-[#f2ead9] break-all"
-                      >
-                        {value}
-                      </Link>
-                    ) : (
-                      <span className="break-all">{value}</span>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
+            {contactItems.length > 0 ? (
+              <ul className="mt-3.5 space-y-3">
+                {contactItems.map(({ Icon, label, value, href }) => (
+                  <li key={label} className="flex items-start gap-2.5">
+                    <Icon className="mt-0.5 size-4 shrink-0 text-[#c9a06a]" />
+                    <div className="text-xs sm:text-[12.5px] leading-snug text-[#f2ead9]/70 min-w-0 flex-1 wrap-break-word">
+                      <span className="block text-[10px] uppercase tracking-wide text-[#f2ead9]/80">
+                        {label}
+                      </span>
+                      {href ? (
+                        <Link
+                          href={href}
+                          {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                          className="transition-colors hover:text-[#f2ead9] break-all"
+                        >
+                          {value}
+                        </Link>
+                      ) : (
+                        <span className="break-all">{value}</span>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-3.5 text-xs sm:text-[12.5px] text-[#f2ead9]/60">
+                Contact details will be updated shortly.
+              </p>
+            )}
           </div>
         </div>
       </Container>

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import dbConnect from "@/db/dbConnect";
 import PageModel from "@/models/page.model";
@@ -50,14 +51,14 @@ const getCachedContactSection = unstable_cache(
 );
 
 /** Read through the tagged Next.js data cache for public server rendering. */
-export async function getContactSection(): Promise<ContactSection> {
+export const getContactSection = cache(async (): Promise<ContactSection> => {
   try {
     return await getCachedContactSection();
   } catch (error) {
     console.error("Failed to load contact settings:", error);
     return DEFAULT_CONTACT;
   }
-}
+});
 
 /** Read the canonical persisted contact section without using a cache. */
 export async function getContactSectionFresh(): Promise<ContactSection> {

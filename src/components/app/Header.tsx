@@ -48,8 +48,8 @@ export default function Header({ className = "" }: HeaderProps) {
                 alt="Najjar Furniture"
                 width={43}
                 height={42}
-                priority
-                className="w-10.75 h-10.5 rounded-full object-cover shrink-0"
+                unoptimized
+                className="w-10.75 h-10.5 object-cover shrink-0"
               />
             </Link>
           </div>
